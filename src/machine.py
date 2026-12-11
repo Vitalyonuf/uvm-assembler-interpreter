@@ -24,10 +24,18 @@ def execute_st(memory: Memory, operands: dict[str, int]) -> None:
     memory.store(address, memory.registers[operands["B"]])
 
 
+def execute_neq(memory: Memory, operands: dict[str, int]) -> None:
+    """Операция «!=»: rC ← 1, если rD != rB, иначе 0."""
+    registers = memory.registers
+    registers[operands["C"]] = int(registers[operands["D"]]
+                                   != registers[operands["B"]])
+
+
 HANDLERS: dict[str, Callable[[Memory, dict[str, int]], None]] = {
     "ldc": execute_ldc,
     "ld": execute_ld,
     "st": execute_st,
+    "neq": execute_neq,
 }
 
 
