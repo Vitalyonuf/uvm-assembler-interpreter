@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 # Этап 1: промежуточное представление программы с тестами спецификации.
-# Режим тестирования «-t» выводит поля и значения каждой команды,
+# Режим тестирования «-t fields» выводит поля и значения каждой команды,
 # как в тесте из спецификации УВМ; вывод сравнивается со спецификацией.
 source "$(dirname "$0")/common.sh"
 
 step "Программа для тестов из спецификации УВМ (programs/spec_tests.asm)"
 cat "$PROGRAMS/spec_tests.asm"
 
-step "Режим тестирования этапа 1: внутреннее представление (поля и значения)"
+step "Режим тестирования «-t»: поля и значения каждой команды и её байты"
 echo "\$ ./run.sh assemble -i programs/spec_tests.asm -o build/spec_tests.bin -t"
+run_app assemble -i "$PROGRAMS/spec_tests.asm" \
+    -o "$BUILD_DIR/spec_tests.bin" -t
+
+step "Режим тестирования этапа 1: внутреннее представление (поля и значения)"
+echo "\$ ./run.sh assemble -i programs/spec_tests.asm -o build/spec_tests.bin -t fields"
 OUTPUT=$("$APP" assemble -i "$PROGRAMS/spec_tests.asm" \
-    -o "$BUILD_DIR/spec_tests.bin" -t)
+    -o "$BUILD_DIR/spec_tests.bin" -t fields)
 echo "$OUTPUT"
 
 step "Сравнение полей и значений с тестами спецификации УВМ"

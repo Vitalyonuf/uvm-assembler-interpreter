@@ -1,9 +1,18 @@
 """Ассемблер УВМ: интерфейс командной строки.
 
-Этап 1: текст программы переводится в промежуточное представление
-(список объектов Instruction). В режиме тестирования (ключ ``-t``)
-на экран выводится внутреннее представление программы в формате полей
-и значений, как в тесте из спецификации УВМ: ``A=169, B=37, C=9``.
+Текст программы переводится в промежуточное представление, затем
+в машинный код, который записывается в двоичный файл. На экран
+выводится число ассемблированных команд.
+
+Режим тестирования (ключ ``-t``) выводит каждую команду так же, как
+записан тест в спецификации УВМ:
+
+* ``-t`` (или ``-t all``) — поля и значения команды и её байты:
+  ``Тест (A=169, B=37, C=9): 0xA9, 0x65, 0x02, 0x00, 0x00, 0x00``;
+* ``-t fields`` — только поля и значения (внутреннее представление,
+  этап 1): ``A=169, B=37, C=9``;
+* ``-t bytes`` — только машинный код в байтовом формате (этап 2):
+  ``0xA9, 0x65, 0x02, 0x00, 0x00, 0x00``.
 """
 
 import argparse
@@ -11,11 +20,16 @@ import sys
 from pathlib import Path
 
 from src.asm_parser import parse_program
+from src.encoder import encode, encode_program, format_bytes
 from src.errors import AssemblerError
 from src.isa import Instruction
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
+
+TEST_ALL = "all"
+TEST_FIELDS = "fields"
+TEST_BYTES = "bytes"
 
 
 def build_argument_parser() -> argparse.ArgumentParser:
@@ -29,9 +43,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("-o", "--output", required=True, type=Path,
                         metavar="ФАЙЛ.bin",
                         help="двоичный файл-результат")
-    parser.add_argument("-t", "--test", action="store_true",
-                        help="режим тестирования: вывести поля и "
-                             "значения каждой команды")
+    parser.add_argument("-t", "--test", nargs="?", const=TEST_ALL,
+                        choices=(TEST_ALL, TEST_FIELDS, TEST_BYTES),
+                        help="режим тестирования: all — поля и байты "
+                             "(по умолчанию), fields — только поля "
+                             "и значения, bytes — только байты")
     return parser
 
 
@@ -40,6 +56,21 @@ def print_fields(program: list[Instruction]) -> None:
     for index, instruction in enumerate(program):
         print(f"{index:4}: {instruction.spec.mnemonic:<4} "
               f"{instruction.describe()}")
+
+
+def print_test(program: list[Instruction]) -> None:
+    """Печатает поля и байты каждой команды, как тест спецификации."""
+    for index, instruction in enumerate(program):
+        print(f"{index:4}: {instruction.spec.mnemonic:<4} "
+              f"Тест ({instruction.describe()}):")
+        print(f"{'':11}{format_bytes(encode(instruction))}")
+
+
+def print_machine_code(program: list[Instruction]) -> None:
+    """Печатает машинный код каждой команды в байтовом формате."""
+    for index, instruction in enumerate(program):
+        print(f"{index:4}: {instruction.spec.mnemonic:<4} "
+              f"{format_bytes(encode(instruction))}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -55,15 +86,21 @@ def main(argv: list[str] | None = None) -> int:
     try:
         text = arguments.input.read_text(encoding="utf-8")
         program = parse_program(text)
+        arguments.output.parent.mkdir(parents=True, exist_ok=True)
+        arguments.output.write_bytes(encode_program(program))
     except (OSError, UnicodeDecodeError) as error:
-        print(f"Ошибка чтения файла: {error}", file=sys.stderr)
+        print(f"Ошибка работы с файлом: {error}", file=sys.stderr)
         return EXIT_FAILURE
     except AssemblerError as error:
         print(f"{arguments.input}: {error}", file=sys.stderr)
         return EXIT_FAILURE
-    if arguments.test:
+    if arguments.test == TEST_ALL:
+        print_test(program)
+    elif arguments.test == TEST_FIELDS:
         print_fields(program)
-    print(f"Разобрано команд: {len(program)}")
+    elif arguments.test == TEST_BYTES:
+        print_machine_code(program)
+    print(f"Ассемблировано команд: {len(program)}")
     return EXIT_SUCCESS
 
 

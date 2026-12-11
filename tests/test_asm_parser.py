@@ -108,7 +108,8 @@ class TestModeTest(unittest.TestCase):
             out = io.StringIO()
             with redirect_stdout(out):
                 code = main(["-i", "programs/spec_tests.asm",
-                             "-o", str(Path(folder) / "p.bin"), "-t"])
+                             "-o", str(Path(folder) / "p.bin"),
+                             "-t", "fields"])
         self.assertEqual(code, 0)
         expected = Path("programs/spec_expected_fields.txt").read_text(
             encoding="utf-8").splitlines()

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Запуск ассемблера и интерпретатора учебной виртуальной машины.
-#   ./run.sh assemble -i программа.asm -o программа.bin [-t]
+#   ./run.sh assemble -i программа.asm -o программа.bin [-t [all|fields|bytes]]
 #   ./run.sh execute  -i программа.bin -d дамп.csv -r 0-15
 set -euo pipefail
 
