@@ -1,0 +1,23 @@
+# Служебные файлы Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Результаты ассемблирования и дампы памяти
+build/
+*.bin
+*.log
+
+# Виртуальные окружения
+.venv/
+venv/
+
+# Настройки редакторов кода
+.vscode/
+.idea/
+*.swp
+
+# Служебные файлы macOS
+.DS_Store
