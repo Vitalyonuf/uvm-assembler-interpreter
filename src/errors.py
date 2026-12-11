@@ -22,3 +22,7 @@ class AssemblerError(UvmError):
     def __str__(self) -> str:
         """Формирует сообщение об ошибке для пользователя."""
         return f"строка {self.line}: {self.message}"
+
+
+class MachineError(UvmError):
+    """Ошибка выполнения программы на виртуальной машине."""
